@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
-lean/.lake/
-lean/build/
+/lean/
 paper/main.aux
 paper/main.log
 paper/main.out

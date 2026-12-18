@@ -4,7 +4,7 @@
 |---|---|---|
 | `paper/` (`main.tex`, `main.pdf`, `DLR.md`) | full statements and proofs | human proof; not machine-checked |
 | `check/` | executable reference implementation + driver | yes — `python check/check.py all 6`: 42 checks pass, 0 counterexamples; `python check/closed_form.py 220`: 220 embeddable networks; `python check/linear_time.py`: 13,434 comparisons, 0 mismatches; `python check/test_iso.py 1500`: 1,500 isomorphic pairs + 1,500 perturbations, 0 mismatches |
-| `lean/` | definitions and theorem statements, Lean 4.19.0 | **compiles as a skeleton** (`lean -R . -o <out> DLR/Statements.lean`, exit 0); however 5 theorem declarations are `sorry`, so **proofs are not machine-checked**. Do not cite as a finished formalization. |
+| Lean 形式化 | 尚未公开 | 骨架（定义与陈述）仅在工作区外本地维护，5 个定理证明仍是 `sorry`；**不进仓库、不可引用**，待全部证明完成后再公开。 |
 
 ## What "verified" means in `check/`
 
@@ -18,17 +18,12 @@ These are bounded tests; they search for counterexamples and do not replace the 
 
 ## Lean layer
 
-`lean/DLR/Statements.lean` compiles with Lean 4.19.0 and no external dependencies (`import Init`):
-networks, subnetworks, steps, derivations, isomorphism, embedding and the four result statements
-are fully defined. The proofs of `characterization`, `commutation`, `witness_and_closed_form`,
-`cost_closed_form` and `not_extensional` remain `sorry`. `#print axioms DLR.characterization`
-reports `propext` and `sorryAx`. `lake build` could not be exercised in this Windows environment
-(Lake crashed with an access violation even on an empty test package); the direct `lean` compiler
-command above is what was actually run.
+No Lean code is published in this repository. A definitions/statements skeleton exists locally;
+its proofs are not complete. It will be added only when every theorem is proved without `sorry`.
 
 ## Known gaps
 
-1. Lean proofs are `sorry`; only definitions and statements are compiled.
+1. Lean formalization has not started in the repository; proofs are pending.
 2. R3 is a construction, not a trimming argument; the trimming variant is still checked
    (23,155 instances) but the proof does not use it.
 3. The two counting conventions do not have a general computability theorem in v0.5.0: for the

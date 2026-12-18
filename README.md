@@ -8,7 +8,7 @@ system on finite networks. The three operations are **D**istinction (differentia
 
 > 本仓库把《概念与存在》附录 A 的生成系统整理成可独立检验的四条结果（原附录 C，2026-12-12 书稿改为四编后编号为附录 A）。
 > 代码层（`check/`）可执行、可复现；陈述层（`paper/`）是完整证明；
-> Lean 层（`lean/`）的定义与陈述在 Lean 4.19.0 下可编译，但五个定理证明仍是 `sorry`，不算机器验证（见 `STATUS.md`）。
+> Lean 形式化尚未进入本仓库：骨架（定义与陈述，`sorry` 未消）暂存本地，待五条定理全部证明完毕、清零 `sorry` 后再公开挂出。
 
 ## The system in one paragraph
 
@@ -63,7 +63,6 @@ check/                  executable reference implementation (Python 3.11+, no de
   linear_time.py        cross-checks the linear-time A1 (topological sort) against the old scan
   check.py              per-result verification, prints a pass/fail log
   test_iso.py           self-test of the isomorphism oracle against brute force
-lean/                   definitions + statements; compiles with Lean 4.19.0, proofs are `sorry`
 .github/workflows/ci.yml  runs the checker on every push
 ```
 
@@ -74,12 +73,6 @@ python check/check.py all 6      # 42 checks, ~70 s; writes nothing
 python check/test_iso.py 1500    # 1500 isomorphic pairs + 1500 perturbations vs brute force
 python check/closed_form.py 220  # general closed form vs exhaustive search
 python check/linear_time.py      # 10,434 reachable + 3,000 random: A1 linear vs old scan, 0 mismatches
-```
-
-For the Lean skeleton (no Mathlib, only `Init`):
-
-```bash
-lean -R lean -o <out>/DLR/Statements.olean lean/DLR/Statements.lean
 ```
 
 The checker enumerates all networks reachable within
@@ -95,8 +88,8 @@ nothing outside them is claimed.
   Mostowski–Aczel correspondence with an extra pairing constraint and subgraph-valued internals;
   see `paper/DLR.md` §6 for the relation to the literature and §7 for where the result sits
   (monotone rewriting, hyperedge replacement, general graph rewriting, the Gödel/Turing boundary).
-- The Lean layer is a compiling **skeleton**: definitions and statements type-check, but the
-  five theorem proofs are `sorry`. Do not cite it as a formalization or as machine-checked.
+- There is no Lean formalization in this repository yet. The definitions/statements skeleton is
+  kept outside the repository until the proofs are complete and no `sorry` remains.
 
 ## Preprint
 
