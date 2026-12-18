@@ -16,3 +16,5 @@ jobs:
         run: python check/test_iso.py
       - name: four results
         run: python check/check.py all 5
+      - name: linear-time A1 vs old scan
+        run: python check/linear_time.py

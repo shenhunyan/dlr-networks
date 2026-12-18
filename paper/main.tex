@@ -89,6 +89,21 @@ The empty network satisfies all three conditions. Each distinction creates a mat
 
 Conversely, use the empty derivation when $V$ is empty. Otherwise there is a term of rank zero, and by (b) such terms have no internals. By (a) they form matched pairs. Create these pairs with $D_1$ followed by one $D(x)$ per remaining pair. For each positive rank $r$ in increasing order, first create all missing link edges whose endpoints have rank less than $r$. For each term of rank $r$, use $R^+$ for its first internal and $R^0$ for the rest. All required edges and terms now exist. Current membership paths are paths in the target, so (c) ensures that no attachment closes a cycle. Finally add any missing link edges. The endpoint is isomorphic to the target.
 \end{proof}
+\subsection*{Linear-time decision procedure}
+For an explicit network given by incidence lists, let
+\[
+  S=|V|+|E_D|+|E_L|+\sum_{x\in V}\sum_{S\in\iota(x)}(1+|V_S|+|E_S|).
+\]
+The three conditions of Theorem~\ref{char} are decided as follows.
+
+(a) Count the degree of each term in $E_D$ by one pass over the endpoint lists (time $O(|V|+|E_D|)$). Accept (a) iff every term with $\iota(x)=\varnothing$ has degree $1$ and every term with $\iota(x)\neq\varnothing$ has degree $0$.
+
+(b) Scan all internal entries $(x,S)$ once. Check $E_S\neq\varnothing$ (the incidence lists give $|E_S|$ in $O(1)$); the subnetwork axiom is part of the input format.
+
+(c) Build the directed membership graph on $V$: for each internal entry $(x,S)$ and each $y\in V_S$, add the arc $x\to y$. Its size is at most $\sum_{x,S}|V_S|\le S$. Run Kahn's topological sort, maintaining in-degrees and a queue. Time $O(|V|+\sum_{x,S}|V_S|)\subseteq O(S)$. The graph is acyclic iff all terms are processed.
+
+No step inspects pairs of terms or recomputes reachability, so the total time is $O(S)$ with $O(S)$ additional space. In particular, the condition is linear in the size of the explicit input; it is not claimed linear in a succinct encoding in which internal subnetworks are shared or described by circuits. The test is implemented in \texttt{check/dlr.py} (\texttt{A1}) and cross-checked in \texttt{check/linear\_time.py} against a direct per-term reachability scan on all 10,434 reachable states and 3,000 random networks, with no mismatch.
+
 Condition (a) is a perfect-matching test by degree counts. Scan the internal entries to test (b) and build the membership arcs, then use a topological sort for (c). With explicit incidence lists these passes take time linear in $|V|+|E_D|+|E_L|+\sum_{x,S\in\iota(x)}(1+|V_S|+|E_S|)$, where the sum ranges over internal entries.
 
 \section{R2: commutation}
@@ -193,7 +208,7 @@ Isomorphism oracle & 3,000 comparisons with brute force \\\bottomrule
 The general formula test searches to the predicted raw length, with explicit caps on host size and subnetwork enumeration. Agreement within those caps is evidence on the tested instances, not an independent unrestricted minimality proof.
 
 \section*{Acknowledgements}
-The three operations and two counting conventions originate in Appendix C of the author's \emph{Concept and Existence}. This note studies their finite mathematical model.
+The three operations and two counting conventions originate in Appendix A (formerly Appendix C) of the author's \emph{Concept and Existence}. This note studies their finite mathematical model.
 \begin{thebibliography}{9}
 \bibitem{aczel} P. Aczel. \emph{Non-Well-Founded Sets}. CSLI Lecture Notes 14, 1988.
 \bibitem{mostowski} A. Mostowski. An undecidable arithmetical statement. \emph{Fundamenta Mathematicae} 36 (1949), 143--164, Theorem 3.

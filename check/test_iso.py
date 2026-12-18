@@ -165,4 +165,6 @@ def main(rounds=500):
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 500
+    main(rounds)

@@ -9,7 +9,7 @@ DLR 形式规格的可执行参照实现（对照 06_结构与工具/DLR_形式�
 * 全部结构不可变使用：每一步操作返回新的 Net 副本。
 * 新名字一律取"最小未用自然数"（规格 0 节），使结果确定；比较结构时仍走同构。
 """
-from collections import defaultdict
+from collections import defaultdict, deque
 from itertools import combinations
 
 # ---------------------------------------------------------------- 网络
@@ -215,6 +215,29 @@ def A1(N):
                 return False, "(b) 项 %d 的内部子网络不含边" % x
             if not is_sub(N, S):
                 return False, "(b) 项 %d 的内部子网络不是当前网络的子网络" % x
-    if has_cycle(N):
+    # (c) Build the membership digraph x -> y (for y in V_S, S in iota(x)) and
+    # decide acyclicity by Kahn's topological sort, in time linear in the
+    # explicit input size (see DLR_形式规格_机检报告_2026-12-18, section 2b).
+    adj = {x: [] for x in N.V}
+    for x in sorted(N.V):
+        for S in N.iota.get(x, ()):
+            for y in S[0]:
+                adj[x].append(y)
+    indeg = {x: 0 for x in N.V}
+    for x in N.V:
+        for y in adj[x]:
+            if y in indeg:
+                indeg[y] += 1
+    q = deque(x for x in N.V if indeg[x] == 0)
+    seen = 0
+    while q:
+        x = q.popleft()
+        seen += 1
+        for y in adj[x]:
+            if y in indeg:
+                indeg[y] -= 1
+                if indeg[y] == 0:
+                    q.append(y)
+    if seen != len(N.V):
         return False, "(c) ◁ 有圈"
     return True, "ok"
