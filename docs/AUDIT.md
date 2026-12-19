@@ -6,6 +6,11 @@ Environment: Windows, Lean `4.37.0` (`x86_64-w64-windows-gnu`, commit
 
 Nothing in this file is needed to trust the proofs; it records what was run.
 
+**Revision audited:** `aec7969` (fix of A.9 8(i)/8(ii) statements: `extends_persist`
+gains endpoint preservation, `not_final_links` requires the new link to have
+endpoints `{x, y}`).  All four commands below were re-run on this revision;
+the outputs and hashes in this file are from that run.
+
 ## 1. Build
 
 ```
@@ -101,15 +106,15 @@ $ lake comparator --config comparator.json --paranoid --inadvisably-no-sandbox
 Running Lean paranoid kernel on solution
 Lean paranoid kernel accepts the solution
 Running lean4lean kernel on solution
-checked 6281 declarations
+checked 15335 declarations
 lean4lean kernel accepts the solution
 Running nanoda kernel on solution
 nanoda kernel accepts the solution
 Running con-leche kernel on solution
-con-leche: accepted 6284 declarations (--verified)
+con-leche: accepted 15338 declarations (--verified)
 con-leche kernel accepts the solution
 Running con-ron kernel on solution
-con-ron: accepted 6284 declarations (--verified)
+con-ron: accepted 15338 declarations (--verified)
 con-ron kernel accepts the solution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
@@ -144,5 +149,12 @@ the copy in `lean/`):
 - `lean/lean-toolchain` — `32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e`
 - `lean/scripts/PrintAxioms.lean` — `4b464808b65babd4097998d8c460d3c3f5d7895e907b20ce4551187a90462584`
 
-Line counts: `Spec.lean` 336, `Challenge.lean` 236, `Solution.lean` 14,
-`DLR.lean` 2, `DLR/Steps.lean` 1066, `DLR/R1.lean` 1463, `DLR/R3.lean` 4550.
+Line counts: `Spec.lean` 336, `Challenge.lean` 239, `Solution.lean` 14,
+`DLR.lean` 2, `DLR/Steps.lean` 1066, `DLR/R1.lean` 1463, `DLR/R3.lean` 4570.
+
+## 8. CI run on the audited revision
+
+GitHub Actions run `50467706398` on `aec7969` (Linux, `ubuntu-latest`):
+`lean` job 2m26s, `check` job 1m27s, both passed; comparator ran without
+`--inadvisably-no-sandbox` (bubblewrap present on Linux) and printed
+`Your solution is okay!`.
