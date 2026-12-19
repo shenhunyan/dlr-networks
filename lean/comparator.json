@@ -1,0 +1,40 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DLR.not_extensional",
+    "DLR.constructible_iff",
+    "DLR.constructible_iso",
+    "DLR.embeddable_iff_stage",
+    "DLR.r3_host",
+    "DLR.r3_exists",
+    "DLR.lower_bound",
+    "DLR.energy_host",
+    "DLR.min_raw_length",
+    "DLR.min_raw_length_constructible",
+    "DLR.r2_commute",
+    "DLR.exists_proper_extension",
+    "DLR.not_final_links",
+    "DLR.nat_order_type",
+    "DLR.int_order_type",
+    "DLR.rat_order_type",
+    "DLR.real_order_type",
+    "DLR.int_pair_equiv",
+    "DLR.int_pair_class",
+    "DLR.rat_pair_equiv",
+    "DLR.rat_pair_order",
+    "DLR.sqrt2_no_coprime_pair",
+    "DLR.sqrt2_irrational_and_rat_not_complete",
+    "DLR.dedekind_rational_cut",
+    "DLR.dedekind_complete",
+    "DLR.complex_not_ordered_field",
+    "DLR.extends_order",
+    "DLR.extends_persist"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

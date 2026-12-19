@@ -1,0 +1,26 @@
+name = "dlr"
+version = "0.1.0"
+defaultTargets = ["DLR", "Challenge", "Solution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.0"
+
+# Trusted: definitions only (no proofs). Imports Mathlib alone.
+[[lean_lib]]
+name = "Spec"
+
+# Trusted: statements of every claimed theorem, with `sorry` in place of proofs.
+# Imports `Spec` alone. This is the file a reader checks against the paper.
+[[lean_lib]]
+name = "Challenge"
+
+# Untrusted: the proof library.
+[[lean_lib]]
+name = "DLR"
+roots = ["DLR"]
+
+# Untrusted: proves the statements of `Challenge` (by importing the library).
+[[lean_lib]]
+name = "Solution"

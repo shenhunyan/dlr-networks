@@ -1,14 +1,33 @@
-# Constructibility and minimum derivation length in DLR networks
+# DLR networks — exact generation, minimum derivation length, and a machine-checked proof
+
+**A decidable generation system for finite structured sets: distinction, linking, recursion (DLR) —
+characterization, linear-time decision procedure, commutation, minimum derivation length, and a
+complete Lean 4 formalization.**
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24964382.svg)](https://doi.org/10.5281/zenodo.24964382)
 
-Four results, proved and tested against bounded exhaustive search, about a three-operation generation
-system on finite networks. The three operations are **D**istinction (differentiate), **L**inking
-(link) and **R**ecursion (recurse); hence the name **DLR**.
+`dlr-networks` is the public repository for the **DLR generation system** (Distinction, Linking,
+Recursion) on finite networks and for the paper *Constructibility and minimum derivation length in
+DLR networks* (Chen, 2026, v0.5.0). It contains the full proofs, a dependency-free executable checker,
+and a Lean 4 formalization with zero `sorry` outside the trusted statement file.
 
-> 本仓库把《概念与存在》附录 A 的生成系统整理成可独立检验的四条结果（原附录 C，2026-12-12 书稿改为四编后编号为附录 A）。
-> 代码层（`check/`）可执行、可复现；陈述层（`paper/`）是完整证明；
-> Lean 形式化尚未进入本仓库：骨架（定义与陈述，`sorry` 未消）暂存本地，待五条定理全部证明完毕、清零 `sorry` 后再公开挂出。
+## What this repository is (and what to search for)
+
+If you are looking for a **Lean 4 formalization of graph rewriting / structured sets / a decidable
+constructibility theorem**, this is the right repository. It is **not** about deep learning or
+actors (the other common meanings of "DLR"); the acronym here is **Distinction–Linking–Recursion**.
+
+| Search terms | Where they apply |
+|---|---|
+| `DLR networks`, `Distinction Linking Recursion`, `structured sets`, `formal ontology` | the system itself |
+| `constructibility`, `finite graph generation`, `graph rewriting` | R1 (exact generation) and the linear-time decision procedure |
+| `hereditarily finite sets`, `well-founded sets`, `extensionality` | the non-extensionality result |
+| `Lean 4 formalization`, `Mathlib`, `machine-checked proof` | the `lean/` layer |
+| `minimum derivation length`, `rewriting cost`, `commutation`, `closure` | R2, R3, R4 |
+
+Relationship to the book *Concept and Existence* (《概念与存在》), Appendix A: the paper gives the
+mathematical core of the generation system in Appendix A; Appendix B (number systems) and A.9
+(extension order) are formalized in `lean/` as well. The book itself is not in this repository.
 
 ## The system in one paragraph
 
@@ -48,6 +67,103 @@ Two structural remarks are proved along the way:
   counterpart of the fact that the claim "every proposition can be located" cannot itself be
   located as a term.
 
+## Lean 4 formalization
+
+`lean/` is a self-contained Lake project: Lean `v4.37.0`, Mathlib `v4.37.0`
+(pinned in `lean/lean-toolchain`, `lean/lakefile.toml`, `lean/lake-manifest.json`).
+All proofs are complete: no `sorry` appears anywhere outside the trusted
+statement file `lean/Challenge.lean` (where each theorem is stated with `sorry`
+in place of its proof by design).
+
+The layout follows the OpenAI / Anthropic `formal-math` model of a **trust
+boundary**: what a reader must read is separated from what a machine checks.
+
+```
+lean/Spec.lean          definitions only, no proofs, imports Mathlib alone (the trusted meanings)
+lean/Challenge.lean     statements of every claimed theorem, each with `sorry` (the trusted claims)
+lean/DLR.lean           proof library entry point (imports Spec and DLR/)
+lean/DLR/Steps.lean     operations, one-step relation, invariants, reachability necessity
+lean/DLR/R1.lean        R1 necessity/sufficiency (constructible_iff) and helpers
+lean/DLR/R3.lean        R3 host, R4 lower bound and closed form, R2 commutation,
+                        isomorphism form `constructible_iso`, Appendix A.9 results,
+                        concrete networks of Table 4-1
+lean/Solution.lean      proves the statements of Challenge.lean via the library
+lean/scripts/PrintAxioms.lean   `#print axioms` audit for every headline theorem
+lean/comparator.json    lake-comparator configuration (statement match + axiom + kernel check)
+```
+
+To check (from `lean/`):
+
+```bash
+lake exe cache get                     # download the prebuilt Mathlib
+lake build                             # Spec, Challenge, DLR, Solution
+lake env lean scripts/PrintAxioms.lean # every theorem: [propext, Classical.choice, Quot.sound]
+lake comparator --config comparator.json   # prints: Your solution is okay!
+```
+
+`lake comparator` (built into Lean >= 4.35) checks that each theorem in
+`Solution` has exactly the statement of its namesake in `Challenge`, that its
+proof uses only the permitted axioms (`propext`, `Classical.choice`,
+`Quot.sound`), and that the proof is accepted by the kernel. On Linux (CI)
+this runs in a sandbox; on other systems, `--inadvisably-no-sandbox` disables
+the sandbox only (statement and axiom checks still run). With `--paranoid`,
+Lean additionally replays the export through `lean4lean`, `nanoda`,
+`con-leche` and `con-ron`.
+
+Verification snapshot (2026-12-19, Windows, Lean 4.37.0):
+
+| item | result |
+|---|---|
+| `lake build` | passes, 18,466 jobs, zero `sorry` outside `Challenge.lean` |
+| statements | 28 theorems in `Challenge.lean`; Comparator matches each against the library theorem of the same name |
+| axioms | `[propext, Classical.choice, Quot.sound]` for every headline theorem |
+| `lake comparator --paranoid` | `Your solution is okay!` — 6 independent kernels accept |
+| `grep -rn sorry DLR/ Spec.lean` | 0 hits |
+
+### What is formalized
+
+| Paper statement | Lean theorem (`lean/Challenge.lean`) |
+|---|---|
+| Non-extensionality of the first distinction | `DLR.not_extensional` |
+| R1, fixed-name form: `Matching ∧ InternalsHaveEdges ∧ Acyclic ↔ Reachable` | `DLR.constructible_iff` |
+| R1, isomorphism form: isomorphic to a reachable endpoint | `DLR.constructible_iso` |
+| Embeddability = `Stage` (inherited conditions) | `DLR.embeddable_iff_stage` |
+| R3: minimal host with `⌈k/2⌉` difference edges | `DLR.r3_host`, `DLR.r3_exists` |
+| R4: lower bound on any embedding's energy | `DLR.lower_bound` |
+| R4: the host attains the closed form | `DLR.energy_host` |
+| R4: `rawLen X = ⌈k/2⌉ + |E_L| + Σ|ι|`; constructible corollary | `DLR.min_raw_length`, `DLR.min_raw_length_constructible` |
+| R2: two non-`D₁` instances commute or are blocked | `DLR.r2_commute` |
+| A.9 prop. 7(i): extension order reflexive, transitive | `DLR.extends_order` |
+| A.9 prop. 7(ii): every network has a proper extension | `DLR.exists_proper_extension` |
+| A.9 prop. 8(i): link/internal facts persist | `DLR.extends_persist` |
+| A.9 prop. 8(ii): no final link list between two terms | `DLR.not_final_links` |
+| B.1: order types of ℕ, ℤ, ℚ, ℝ | `DLR.nat_order_type`, `int_order_type`, `rat_order_type`, `real_order_type` |
+| B.2: integer and rational pair constructions, density | `DLR.int_pair_equiv`, `int_pair_class`, `rat_pair_equiv`, `rat_pair_order` |
+| B.3: `√2` irrational; `ℚ` not complete | `DLR.sqrt2_no_coprime_pair`, `sqrt2_irrational_and_rat_not_complete` |
+| B.4: Dedekind cuts complete | `DLR.dedekind_rational_cut`, `dedekind_complete` |
+| B.5: `ℂ` not an ordered field | `DLR.complex_not_ordered_field` |
+
+Additional proved (not in the paper's main table): monotonicity statements
+(`Extends`, subset lemmas), the `relabel` isomorphism theory, and concrete
+`Nat`-models of the Chapter 4 generating networks (`lineNet`, `axisNet`,
+`axisPosNet`, `gridNet`, `tickNet`, `twoNet`), with `energy` equal to the
+book's step count (`by decide`).
+
+### Scope notes (honest limits)
+
+* The formalization covers the mathematical core of the paper (R1–R4), the
+  A.9 results 7(i)(ii) and 8(i)(ii), and Appendix B's number-system results
+  (order types, pair constructions, `√2`, Dedekind cuts, non-orderability of
+  `ℂ`).  Not formalized: A.9 7(iii)(iv), propositions 9–10 (dimensions,
+  Buckingham π), the Appendix B.6 step-count table, and the book's other
+  chapter-4 categories.
+* `Infinite Name` is a typeclass hypothesis on theorems that construct fresh
+  names (R3, R4, A.9); it is satisfied by `Nat` and by every infinite name supply.
+* R2 is stated with fixed output names (the "same endpoint" form): both
+  orders are valid and equal as networks, not merely isomorphic.
+* R1 is proved both for a fixed name supply (`Reachable`) and for isomorphism
+  classes (`constructible_iso`).
+
 ## Repository structure
 
 ```
@@ -63,7 +179,14 @@ check/                  executable reference implementation (Python 3.11+, no de
   linear_time.py        cross-checks the linear-time A1 (topological sort) against the old scan
   check.py              per-result verification, prints a pass/fail log
   test_iso.py           self-test of the isomorphism oracle against brute force
-.github/workflows/ci.yml  runs the checker on every push
+lean/                   Lean 4 formalization (Lean 4.37.0, Mathlib v4.37.0)
+  Spec.lean             definitions only (trusted meanings)
+  Challenge.lean        theorem statements with `sorry` (trusted claims)
+  Solution.lean         proves the statements of Challenge.lean
+  DLR.lean, DLR/        proof library (Steps, R1, R3)
+  scripts/PrintAxioms.lean  `#print axioms` audit
+  comparator.json       lake comparator configuration
+.github/workflows/ci.yml  runs Python checks and the Lean build/comparator on every push
 ```
 
 ## Reproducing
@@ -88,8 +211,9 @@ nothing outside them is claimed.
   Mostowski–Aczel correspondence with an extra pairing constraint and subgraph-valued internals;
   see `paper/DLR.md` §6 for the relation to the literature and §7 for where the result sits
   (monotone rewriting, hyperedge replacement, general graph rewriting, the Gödel/Turing boundary).
-- There is no Lean formalization in this repository yet. The definitions/statements skeleton is
-  kept outside the repository until the proofs are complete and no `sorry` remains.
+- It is **not** a formalization of the book's philosophy. The Lean layer (`lean/`) is a
+  machine-checked proof of the same mathematical results stated in `paper/`; `Spec.lean`
+  contains definitions only and `Challenge.lean` is the trusted list of what is claimed.
 
 ## Preprint
 
@@ -105,7 +229,7 @@ resolves to the latest version). PDF: [`paper/main.pdf`](paper/main.pdf); source
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.24964382},
-  url          = {https://github.com/shenhunyan/dlr-formal}
+  url          = {https://github.com/shenhunyan/dlr-networks}
 }
 ```
 

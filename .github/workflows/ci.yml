@@ -18,3 +18,26 @@ jobs:
         run: python check/check.py all 5
       - name: linear-time A1 vs old scan
         run: python check/linear_time.py
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: build the Lean project (Spec, Challenge, DLR, Solution)
+        working-directory: lean
+        run: |
+          curl -sSfLO https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build
+      - name: axiom audit
+        working-directory: lean
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake env lean scripts/PrintAxioms.lean
+      - name: comparator (statement match + axiom check + kernel replay)
+        working-directory: lean
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake comparator --config comparator.json

@@ -16,7 +16,7 @@ date-released: 2026-12-08
 version: "0.5.0"
 doi: "10.5281/zenodo.24967911"
 license: MIT
-repository-code: "https://github.com/shenhunyan/dlr-formal"
+repository-code: "https://github.com/shenhunyan/dlr-networks"
 keywords:
   - graph rewriting
   - decidability
@@ -26,3 +26,13 @@ keywords:
   - structured sets
   - formal ontology
   - description length
+  - DLR networks
+  - distinction linking recursion
+  - constructibility
+  - commutation
+  - derivation length
+  - finite networks
+  - Lean 4
+  - formalization
+  - Mathlib
+  - machine-checked proof
