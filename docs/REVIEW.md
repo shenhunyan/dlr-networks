@@ -37,10 +37,10 @@ Following `anthropics/formal-math` and `openai/math`, what a reader must read
 is separated from what a machine checks:
 
 ```
-Spec.lean        definitions, read by a human (298 lines, imports Mathlib only)
+Spec.lean        definitions, read by a human (336 lines, imports Mathlib only)
 Challenge.lean   what is claimed, read by a human (28 theorems, `sorry` bodies)
 Solution.lean    proves the claims; Comparator checks the statements match exactly
-DLR/             proof code, ~6,600 lines, nobody needs to read it by hand
+DLR/             proof code, ~7,100 lines, nobody needs to read it by hand
 ```
 
 If you trust Lean's kernel and Mathlib, you only need to read `Spec.lean` and
@@ -109,9 +109,10 @@ Notes:
    * Non-extensionality: `not_extensional` says two distinct terms with the
      same members (none) exist in a well-formed `Nat`-network (`d1Net`).
    * A.9: `extends_order`, `exists_proper_extension`, `extends_persist`,
-     `not_final_links` — check hypotheses (`Infinite Name`, `WF`, `Reachable`)
-     and that `not_final_links` says no finite reachable network has a final
-     link list between two terms.
+     `not_final_links` — check hypotheses (`Infinite Name`, `WF`, `Reachable`).
+     `extends_persist` must carry the endpoint equalities (`endL`/`endD`
+     unchanged on old edges), and `not_final_links` must give an extension
+     with a new link **between the given terms** (`N.endL l = {x, y}`).
    * Appendix B: `nat_order_type`, `int_order_type`, `rat_order_type`,
      `real_order_type`, `int_pair_equiv`, `int_pair_class`, `rat_pair_equiv`,
      `rat_pair_order`, `sqrt2_no_coprime_pair`,
@@ -163,7 +164,7 @@ Notes for maintenance:
 
 * Lean: `v4.37.0`; Mathlib: `v4.37.0`.
 * 28 theorems in `Challenge.lean`, each matched by Comparator against the library theorem of the same name.
-* Proof library: 3 files, 7,079 lines (`Steps` 1,066, `R1` 1,463, `R3` 4,550).
-* `Spec.lean`: 336 lines; `Challenge.lean`: 236 lines.
+* Proof library: 3 files, 7,099 lines (`Steps` 1,066, `R1` 1,463, `R3` 4,570).
+* `Spec.lean`: 336 lines; `Challenge.lean`: 239 lines.
 * 6 kernels accepted the solution in the recorded run.
 * SHA-256 of every shipped Lean file: `docs/AUDIT.md` §7.

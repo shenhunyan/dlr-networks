@@ -4040,6 +4040,23 @@ lemma extends_endD_same {M N : Net Name} (hWF : WF M) (h : Extends M N) {e : Nam
       have hmem : e ∈ B.ED := extends_ED_subset hsub he
       exact (step_endD_old (wf_of_extends hWF hsub) hs hmem).trans ih
 
+/-- A link edge keeps its endpoints through one step. -/
+lemma step_endL_old {M N : Net Name} (hWF : WF M) (h : Step M N) {e : Name} (he : e ∈ M.EL) :
+    N.endL e = M.endL e := by
+  obtain ⟨op, hv, rfl⟩ := step_to_op h
+  exact endL_old_of_valid hWF hv he
+
+/-- A link edge keeps its endpoints through every extension. -/
+lemma extends_endL_same {M N : Net Name} (hWF : WF M) (h : Extends M N) {e : Name}
+    (he : e ∈ M.EL) : N.endL e = M.endL e := by
+  unfold Extends at h
+  induction h with
+  | refl => rfl
+  | @tail B C hsub hs ih =>
+      have hWB : WF B := wf_of_extends hWF hsub
+      have heB : e ∈ B.EL := extends_EL_subset hsub he
+      exact (step_endL_old hWB hs heB).trans ih
+
 
 
 /-- A fresh name for `M` stays fresh unless it appears in `N`; in particular
@@ -4082,12 +4099,12 @@ lemma exists_extension_more_link [Infinite Name] {M : Net Name} (hM : WF M)
 links between two terms is final. -/
 theorem not_final_links [Infinite Name] {M : Net Name} (hM : WF M) (hR : Reachable M)
     {x y : Name} (hx : x ∈ M.V) (hy : y ∈ M.V) :
-    ∃ N : Net Name, Extends M N ∧ N ≠ M ∧ ∃ l, l ∉ M.EL ∧ l ∈ N.EL := by
-  obtain ⟨N, hExt, l, hlL, hlN, _⟩ := exists_extension_more_link hM hx hy
-  refine ⟨N, hExt, ?_, l, hlL, hlN⟩
+    ∃ N : Net Name, Extends M N ∧ N ≠ M ∧
+      ∃ l, l ∉ M.EL ∧ l ∈ N.EL ∧ N.endL l = ({x, y} : Multiset Name) := by
+  obtain ⟨N, hExt, l, hlL, hlN, hendL⟩ := exists_extension_more_link hM hx hy
+  refine ⟨N, hExt, ?_, l, hlL, hlN, hendL⟩
   intro hEq
   apply hlL
-  -- l ∈ N.EL = M.EL via hEq
   rw [hEq] at hlN
   exact hlN
 
@@ -4461,12 +4478,15 @@ theorem extends_order {Name : Type} [DecidableEq Name] :
   ⟨extends_refl, fun _ _ _ h1 h2 => extends_trans h1 h2⟩
 
 /-- A.9 proposition 8(i) bundled: facts true in `M` persist in every extension
-`N` (link edges, internal entries, and therefore also difference edges). -/
+`N` — link edges with their endpoints, internal entries, and difference edges
+with their endpoints. -/
 theorem extends_persist {Name : Type} [DecidableEq Name] {M N : Net Name}
     (hWF : WF M) (h : Extends M N) :
-    (∀ e ∈ M.EL, e ∈ N.EL) ∧ (∀ x, M.iota x ⊆ N.iota x) ∧ (∀ e ∈ M.ED, e ∈ N.ED) :=
+    (∀ e ∈ M.EL, e ∈ N.EL) ∧ (∀ x, M.iota x ⊆ N.iota x) ∧ (∀ e ∈ M.ED, e ∈ N.ED) ∧
+      (∀ e ∈ M.EL, M.endL e = N.endL e) ∧ (∀ e ∈ M.ED, M.endD e = N.endD e) :=
   ⟨fun _ he => extends_EL_subset h he, fun x => extends_iota_subset hWF h x,
-    fun _ he => extends_ED_subset h he⟩
+    fun _ he => extends_ED_subset h he,
+    fun _ he => (extends_endL_same hWF h he).symm, fun _ he => (extends_endD_same hWF h he).symm⟩
 
 /-- B.1 bundled: `ℕ` has order type ω. -/
 theorem nat_order_type : Discrete ℕ ∧ (∃ m : ℕ, ∀ n : ℕ, m ≤ n) ∧

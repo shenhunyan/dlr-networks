@@ -121,10 +121,12 @@ theorem exists_proper_extension {Name : Type} [DecidableEq Name] [Infinite Name]
     ∃ N', Extends N N' ∧ N' ≠ N := by
   sorry
 
-/-- No finite reachable network has a final list of links between two terms. -/
+/-- A.9 proposition 8(ii): given any two terms `x, y` of a reachable network,
+some proper extension adds a new link edge whose endpoints are exactly `x` and `y`. -/
 theorem not_final_links {Name : Type} [DecidableEq Name] [Infinite Name] {M : Net Name}
     (hM : WF M) (hR : Reachable M) {x y : Name} (hx : x ∈ M.V) (hy : y ∈ M.V) :
-    ∃ N : Net Name, Extends M N ∧ N ≠ M ∧ ∃ l, l ∉ M.EL ∧ l ∈ N.EL := by
+    ∃ N : Net Name, Extends M N ∧ N ≠ M ∧
+      ∃ l, l ∉ M.EL ∧ l ∈ N.EL ∧ N.endL l = ({x, y} : Multiset Name) := by
   sorry
 
 /-! ## Appendix B: number systems
@@ -141,11 +143,12 @@ theorem extends_order {Name : Type} [DecidableEq Name] :
     (∀ M N K : Net Name, Extends M N → Extends N K → Extends M K) := by
   sorry
 
-/-- A.9 proposition 8(i): link edges, internal entries and difference edges of a
-well-formed network persist in every extension. -/
+/-- A.9 proposition 8(i): link edges and their endpoints, internal entries, and
+difference edges and their endpoints, all persist in every extension. -/
 theorem extends_persist {Name : Type} [DecidableEq Name] {M N : Net Name}
     (hWF : WF M) (h : Extends M N) :
-    (∀ e ∈ M.EL, e ∈ N.EL) ∧ (∀ x, M.iota x ⊆ N.iota x) ∧ (∀ e ∈ M.ED, e ∈ N.ED) := by
+    (∀ e ∈ M.EL, e ∈ N.EL) ∧ (∀ x, M.iota x ⊆ N.iota x) ∧ (∀ e ∈ M.ED, e ∈ N.ED) ∧
+      (∀ e ∈ M.EL, M.endL e = N.endL e) ∧ (∀ e ∈ M.ED, M.endD e = N.endD e) := by
   sorry
 
 /-- B.1: `ℕ` has order type ω: a least element, no greatest element, discrete. -/

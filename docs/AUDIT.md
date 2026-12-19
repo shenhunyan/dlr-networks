@@ -131,10 +131,10 @@ carry the module-qualified names `DLR.<name>` and have exactly the
 Hashes of the files as shipped in this directory (see `docs/REVIEW.md` §1 for
 the copy in `lean/`):
 
-- `lean/Challenge.lean` — `a0693b9cd57656b5101eb0980fa7e31ab3b1b365e522749c0d0006a35ae08d2c`
+- `lean/Challenge.lean` — `14a3a9435abe7c5f50f5812e8be60390666c346121982128016439b48eaebac1`
 - `lean/DLR.lean` — `11ad77ceeaf9e76e6025e4a2115dcd3773cece489a32ec66c7912f5e1bdb0afb`
 - `lean/DLR/R1.lean` — `3aec1633a0c86c732149f7551f96d6c5cf36408e70aa4a85629b7938a8e09f95`
-- `lean/DLR/R3.lean` — `b068bfa1af516a2ff7f9a92eaebc34fdabd5b23eedc2ee0b2c9506e8d12a17d4`
+- `lean/DLR/R3.lean` — `4d20d8a9d268c28c3174d8d7fd9f14faf09b30ab71c03a9edf9d288ee5982fee`
 - `lean/DLR/Steps.lean` — `b31c7c9f815442a46d27c064ff2ddbe19e2b068f633c49d350c3e610d9cb0510`
 - `lean/Solution.lean` — `22903a91d76968f5043191938d27a9334b17d4d00e89d9273c80e19c1bf5e8aa`
 - `lean/Spec.lean` — `afc1caa1aeda32cd475d5eac8ce7a600bb1c3db182c841eeeb335bcadb50dba6`

@@ -13,14 +13,14 @@ Trusted files: `lean/Spec.lean` (definitions) and `lean/Challenge.lean`
 |---|---|---|
 | §1, non-extensionality remark | `D₁` gives two distinct terms with no members: the class is not that of hereditarily finite sets. | `not_extensional` |
 | Thm 1 (R1), `\label{char}` | A finite network is constructible iff (a) difference edges match the terms with empty internals, (b) every internal has an edge, (c) membership is acyclic. "Constructible" = isomorphic to an endpoint of a legal derivation. | `constructible_iff` (fixed names: `Reachable`); `constructible_iso` (isomorphism form: `∃ M e, WF M ∧ Reachable M ∧ relabel e M = N`) |
-| Thm 1, linear-time decision procedure | (a)–(c) are decidable in time linear in the explicit incidence size `S`. | Not a Lean theorem: the paper's algorithm is implemented and cross-checked in `check/linear_time.py` (10,434 + 3,000 cases, 0 mismatches). `constructible_iff` gives decidability of the three conditions. |
+| Thm 1, linear-time decision procedure | (a)–(c) are decidable in time linear in the explicit incidence size `S`. | **Not machine-checked as a complexity theorem**: only the paper's algorithm implemented and cross-checked in `check/linear_time.py` (10,434 + 3,000 cases, 0 mismatches). `constructible_iff` gives decidability of the three conditions, not a linear-time bound. |
 | Thm 2 (R2) | Two distinct applicable non-`D₁` instances with disjoint fresh outputs commute up to isomorphism, unless both are attachments `R⁰(S,t)`, `R⁰(S′,t′)` with `t ∈ cl(S′)` and `t′ ∈ cl(S)`; then either first step blocks the other. With all output names fixed, the endpoint depends only on the multiset of instances applied. | `r2_commute` |
 | Thm 3 (R3), `\label{witness}` | Every embeddable `X` has a witness host of minimal length: `⌈k/2⌉` distinctions, one linking step per link edge, one recursion per internal entry. | `embeddable_iff_stage` (embeddable ⇔ `Stage`), `r3_exists` (stage form, exact `extraEdges X = ⌈|unmatched X|/2⌉`), `r3_host` (host reachable, `H.ED.card = ⌈k/2⌉`, `H.EL = X.EL`, `H.iota = X.iota`) |
 | Thm 4 (R4) | For every embeddable `X`, `|X|₀ = ⌈k/2⌉ + |E_L(X)| + Σ_x |ι(x)|`. For constructible `X`, `k = 2|E_D|`, so `|X|₀ = |E_D| + |E_L| + Σ_x |ι(x)|`. | `lower_bound` (any embedding into a well-formed network with `Matching` has `energy N ≥ ⌈k/2⌉ + |E_L| + Σ|ι|`), `energy_host` (the R3 host attains it), `min_raw_length` (`rawLen X = ...`), `min_raw_length_constructible` (`rawLen X = |E_D| + |E_L| + Σ|ι|`) |
 | A.9 prop. 7(i) | The extension order ≤ is reflexive and transitive. | `extends_order` |
 | A.9 prop. 7(ii) | Every network has a proper extension. | `exists_proper_extension` |
-| A.9 prop. 8(i) | A fact that holds in `N` (a link edge, an internal `S ∈ ι(t)`) holds in every extension. | `extends_persist` |
-| A.9 prop. 8(ii) | No finite reachable network has a final list of links between two terms. | `not_final_links` |
+| A.9 prop. 8(i) | Facts true in `N` persist in every extension: link edges **with their endpoints**, internal entries, difference edges **with their endpoints**. | `extends_persist` |
+| A.9 prop. 8(ii) | For any two terms `x, y` of a reachable network there is an extension containing an additional link edge **whose endpoints are `x` and `y`** (`N.endL l = {x, y}`). | `not_final_links` |
 | B.1 order types | `ℕ` (ω, discrete), `ℤ` (discrete, no endpoints), `ℚ` (dense, no endpoints), `ℝ` (complete, dense, no endpoints). | `nat_order_type`, `int_order_type`, `rat_order_type`, `real_order_type` |
 | B.2 integers | `(a,b) ~ (c,d) iff a+d = b+c` is an equivalence; classes are determined by `a-b`; every integer occurs. | `int_pair_equiv`, `int_pair_class` |
 | B.2 rationals | `(p,q) ~ (r,s) iff ps = qr` (q,s ≠ 0) is an equivalence; every rational occurs; order on positive denominators is compatible and dense by the mediant. | `rat_pair_equiv`, `rat_pair_order` |
@@ -72,7 +72,17 @@ These are deliberate; a reviewer should check each one against the paper.
    networks (R1, R2, `not_extensional`, `lower_bound`) do not need it.
 6. **A.9 results**: 7(i), 7(ii), 8(i), 8(ii) are formalized; 7(iii)
    (directedness for D/L/R⁺-only extensions), 7(iv) (the counterexample with
-   reuse), and 9–10 (dimensions/Buckingham π) are not.
+   reuse), and 9–10 (dimensions/Buckingham π) are not:
+   * 7(i) `extends_order`: `Extends` reflexive and transitive.
+   * 7(ii) `exists_proper_extension`: every network has a proper extension.
+   * 8(i) `extends_persist`: `Extends M N` gives `M.EL ⊆ N.EL`,
+     `M.ED ⊆ N.ED`, `M.iota x ⊆ N.iota x`, and the endpoint maps agree on old
+     edges: `M.endL e = N.endL e` for `e ∈ M.EL`, `M.endD e = N.endD e` for
+     `e ∈ M.ED`.
+   * 8(ii) `not_final_links`: for `x, y ∈ M.V` there is a proper extension `N`
+     and a fresh `l ∉ M.EL` with `l ∈ N.EL` and `N.endL l = {x, y}`.
+   The paper's 8(ii) wording "对 N 中任意两项 a、b，N 有一个延伸，其中 a 与 b
+   之间的 L 的边多出一条" is exactly this statement about the endpoints.
 7. **Appendix B**: formalized in terms of Mathlib's `ℕ`, `ℤ`, `ℚ`, `ℝ`, `ℂ`
    (order types, pair constructions, `√2`, Dedekind cuts, non-orderability of
    `ℂ`).  The appendix's `step-count` table (B.6) and `B.7` interpretive
@@ -80,10 +90,18 @@ These are deliberate; a reviewer should check each one against the paper.
    about derivations, not mathematical theorems about the four number systems.
    The pair/order definitions are `Discrete`, `Complete`, `IntRel`, `RatRel`,
    `RatPairLt`, `DedekindCut`, `CutLe`, `cutUnion` in `Spec.lean`.
-7. **The paper's counting conventions** (discounted blocks, logarithmic
+8. **The paper's counting conventions** (discounted blocks, logarithmic
    surcharge, successor-chain upper bound) are not formalized; `twoNet`
    exists as a concrete model of the successor chain and its energy is
    `3` by `decide`-level computation.
+9. **`D(x)` and the parameter `x`.** In `Step.d N x hx a b d` the premise
+   `x ∈ N.V` is required, but the resulting network `addD N a b d` does not
+   depend on `x`: the new pair `{a, b}` and edge `d` are the same for every
+   choice of existing term.  So `D(x)` and `D(y)` differ only in their names,
+   and "where the distinction falls" is recorded in the formalization only by
+   the fresh names, not by `x`.  This matches the paper's definition (p. 2:
+   "The input `x` is not an endpoint of the new edge"); the book's 3.2 phrase
+   "落在哪里由人决定" should be read with this caveat.
 
 ## What the definitions are (reading guide for `Spec.lean`)
 
